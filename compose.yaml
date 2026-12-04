@@ -1,0 +1,15 @@
+# FRIDAY and its database from one file (week 18, deck 2, "compose-fill" and "where-data-lives").
+# Start:  docker compose up        Stop:  docker compose down   (down -v also deletes the volume, and your tasks)
+# Your key goes in a .env file next to this one (FRIDAY_API_KEY=...): never in Git, never in the image.
+services:
+  friday:
+    build: .
+    environment:
+      FRIDAY_API_KEY: ${FRIDAY_API_KEY}
+      FRIDAY_DB: /data/friday.db
+    volumes:
+      - friday-data:/data
+    ports:
+      - "8000:8000"
+volumes:
+  friday-data:
