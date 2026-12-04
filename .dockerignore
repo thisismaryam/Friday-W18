@@ -1,0 +1,8 @@
+# What Docker leaves out of the build (week 18, deck 2, "no-dockerignore"). One name or pattern per line, like .gitignore.
+# TODO 3: list your key file (.env), Git's history (.git), Python's caches, your virtual environment and local databases.
+.env
+.git
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

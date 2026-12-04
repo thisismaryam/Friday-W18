@@ -1,0 +1,32 @@
+# Week 18, deck 4 ("The boxes workflow"): on every push and pull request, build FRIDAY's box, start the boxes,
+# and run every test, the escape tests and last week's attack suite included. Never || true, never continue-on-error.
+# Keep .github/workflows/tests.yml beside it: its history scan still checks every commit for keys.
+name: boxes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  boxes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install "pytest>=8,<10"
+      - name: Build FRIDAY's box
+        run: docker build -t friday .
+      - name: Fetch the sandbox's Python image once, so no test is timed on a download
+        run: docker pull python:3.12-slim
+      - name: Start FRIDAY and its database
+        run: docker compose up -d
+      - name: Escape tests, attack suite and the rest
+        run: python -m pytest tests/
+      - name: Stop the boxes
+        if: always()
+        run: docker compose down
