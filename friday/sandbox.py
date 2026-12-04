@@ -9,7 +9,6 @@ DEFAULT_SECONDS = 5
 FLAGS = [
     "--rm",
     "-i",
-    "--network", "none",
     "--memory", "256m",
     "--user", "65534:65534",
     "--read-only",
