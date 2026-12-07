@@ -1,5 +1,5 @@
 # Week 18, deck 4 ("The boxes workflow"): on every push and pull request, build FRIDAY's box, start the boxes,
-# and run every test, the escape tests and last week's attack suite included. Never || true, never continue-on-error.
+# and run the project's tests, including the container escape tests. Test failures must propagate.
 # Keep .github/workflows/tests.yml beside it: its history scan still checks every commit for keys.
 name: boxes
 on: [push, pull_request]

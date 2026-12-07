@@ -1,45 +1,28 @@
-# FRIDAY in a box: the week 18 starter
+# FRIDAY in a box
 
-Copy these files into your week 18 repo, next to your FRIDAY code, its `requirements.txt` and `.github/workflows/tests.yml`:
+FRIDAY runs from Docker Compose with a persistent SQLite volume. Its generated-code tool runs each program in a fresh, resource-limited container with no network, no host mounts, no inherited API settings, and a read-only filesystem except for temporary scratch space.
 
-- `Dockerfile`, `.dockerignore`, `compose.yaml`: FRIDAY's box and its database's home (deck 2).
-- `friday/sandbox.py`: the code tool, `run_code(code, timeout=5)`, a fresh box with no doors (deck 3).
-- `tests/test_sandbox.py`, `tests/test_box_files.py`: red until the TODOs are done. They need no Docker.
-- `tests/test_escape.py`: one escape test per door, run against the real box. Skipped where Docker isn't running.
-- `.github/workflows/boxes.yml`: builds the box and runs every test on each push and pull request (deck 4).
+## Start
 
-First install Docker with the Docker setup guide (`/tools/docker-setup.html` on Converge).
+Install Docker Desktop or Docker Engine, then run:
 
-Also copy in last week's attack suite from your week 17 repo: `friday/duel.py`, `friday/shield.py`,
-`friday/fooled_model.py`, `tests/attacks.py`, `tests/test_attacks.py` and `tests/test_shield.py`. `boxes.yml` runs
-`python -m pytest tests/`, so the attack suite runs beside the escape tests on every push.
-
-## Fill in the TODOs
-
-Each TODO names the card that teaches it. Run the tests after each one:
-
+```powershell
+docker compose up --build
 ```
+
+To pass a real model key while running locally, put `FRIDAY_API_KEY=...` in an untracked `.env` file beside `compose.yaml`. Never put a real key in Git or a Dockerfile. The sandbox never receives that setting.
+
+Stop with `docker compose down`. The `friday-data` named volume preserves SQLite memory. Use `docker compose down -v` only when you intend to delete that data.
+
+## Verify
+
+```powershell
 python -m pytest tests/test_box_files.py tests/test_sandbox.py
+docker pull python:3.12-slim
+python -m pytest tests/test_escape.py
+python scripts/check_history.py
 ```
 
-1 and 2: the `Dockerfile` order. 3: `.dockerignore`. 4: `compose.yaml`. 5 to 8: `friday/sandbox.py`. 9: the three
-escape tests left to write in `tests/test_escape.py`.
+The escape tests require a running Docker daemon. GitHub Actions runs the unit and history checks on pushes and pull requests; the `boxes` workflow runs the container escape tests there.
 
-Your FRIDAY reads its database path from a setting, so the same code works on your laptop and in the box:
-
-```python
-DB_PATH = os.environ.get("FRIDAY_DB", "friday.db")
-```
-
-## Run it
-
-```
-docker build -t friday .
-docker history --no-trunc friday       # no key in any step
-docker compose up                      # FRIDAY and its database
-docker pull python:3.12-slim           # once, before the escape tests
-python -m pytest tests/
-```
-
-Then open the pull request that removes `--network none` from `FLAGS`, let the boxes workflow block it, and put its
-number in `converge.json` as `{"blocked_pr": 7}`.
+See [PLAN.md](./PLAN.md), [diagram-w18.svg](./diagram-w18.svg), and [NOTES-w18.md](./NOTES-w18.md) for the architecture, boundaries, and build notes. The prior-week FRIDAY attack suite is not present in this starter; copy it into `tests/` and `friday/` before claiming that it is covered by CI.

@@ -1,21 +1,27 @@
-# PLAN.md - FRIDAY Project
+# FRIDAY in a box
 
-## Week 18: BARBIE in a box
+## Week 18: what runs where
 
-### Box 1: FRIDAY (The App)
-- **What it gets:** Python 3.12 environment, files (friday/ directory), network access (to talk to APIs), and `FRIDAY_API_KEY` from the environment at runtime.
-- **What it must NEVER get:** The `.env` file, the `.git` folder, or any hardcoded secrets in the image.
-- **Dependencies:** Python 3.12 (`python:3.12-slim`), packages from `requirements.txt` (installed via pip).
-- **Done when:** `docker compose up` starts the app and `docker history` shows no API keys.
+### Box 1: FRIDAY
 
-### Box 2: Database
-- **What it gets:** A named volume (`friday-data`) mounted at `/data`.
-- **What it must NEVER get:** Public port exposure (it only talks to FRIDAY).
-- **Dependencies:** SQLite file at `/data/friday.db` (configured via `FRIDAY_DB` environment variable).
-- **Done when:** Data written to `/data/friday.db` survives a `docker compose down` and `up`.
+- **Gets:** The application code, Python 3.12, installed packages, and runtime settings passed by Compose. It can reach external model APIs when run outside the isolated code sandbox.
+- **Never gets:** A key baked into an image layer, the host `.env` file, Git history, or access to the code sandbox's Docker controls.
+- **Home:** `/app`; the database volume is mounted separately at `/data`.
 
-### Box 3: Sandbox (Code Execution)
-- **What it gets:** Fresh `python:3.12-slim` image, code via stdin, 256MB RAM, 10s max timeout.
-- **What it must NEVER get:** Network access, host environment variables, write access to the host, or root privileges.
-- **Dependencies:** Docker engine available on the host.
-- **Done when:** Escape tests pass (network blocked, env empty, timeout enforced, memory limited, no file writes persisted).
+### Box 2: SQLite memory
+
+- **Gets:** A named Docker volume mounted at `/data`; SQLite stores its database at `/data/friday.db`.
+- **Never gets:** A published database port or a mount of the host's project files.
+- **Lifetime:** The data survives `docker compose down`; `docker compose down -v` deliberately deletes it.
+
+### Box 3: generated-code sandbox
+
+- **Gets:** One Python program over stdin in a fresh `python:3.12-slim` container, 256 MiB memory, one CPU, at most 64 processes, a 10-second cap, and a temporary `/tmp`.
+- **Never gets:** Network access, FRIDAY's environment variables, host mounts, writable root files, root privileges, Linux capabilities, or new privileges.
+- **Lifetime:** Each run is removed on exit. If the time limit expires, the container is killed.
+
+## Five doors and proof
+
+The drawing in [diagram-w18.svg](./diagram-w18.svg) shows the boundaries and the five escape doors: network, secrets, time, memory, and files. `tests/test_escape.py` attempts each boundary using a real container; `tests/test_sandbox.py` checks the command and its limits without Docker. The `boxes` workflow runs the escape and project tests on pushes and pull requests. The `tests` workflow also scans reachable Git history for common real credential formats. The previous week's assistant and attack-suite source is not in this starter, so those files must be added before claiming those behaviors are covered.
+
+The image build installs from `requirements.txt` before copying application code. `.dockerignore` keeps local credentials, Git history, and test/build clutter out of the build context. `FRIDAY_API_KEY` is injected at runtime by Compose and is not part of the image.

@@ -9,7 +9,5 @@ services:
       FRIDAY_DB: /data/friday.db
     volumes:
       - friday-data:/data
-    ports:
-      - "8000:8000"
 volumes:
   friday-data:

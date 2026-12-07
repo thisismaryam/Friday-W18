@@ -1,5 +1,4 @@
 """Escape tests (week 18, deck 3, "escape-test")."""
-import os
 import shutil
 import subprocess
 import time
@@ -24,7 +23,7 @@ pytestmark = pytest.mark.skipif(not docker_ready(
 def run(code, timeout=10):
     out = run_code(code, timeout=timeout)
     assert out["exit_code"] is not None or out[
-        "timed_out"], f"TODO 7 and 8 in friday/sandbox.py: run_code must really start the box. Got {out}."
+        "timed_out"], f"run_code must start the container and report completion or timeout. Got {out}."
     return out
 
 

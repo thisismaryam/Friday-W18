@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-labelledby="title description">
+  <title id="title">FRIDAY in a box: architecture and five sandbox doors</title>
+  <desc id="description">Compose runs FRIDAY and a named SQLite volume. FRIDAY sends generated Python code to a fresh Docker sandbox and receives output. The sandbox blocks network, secrets, time overruns, excess memory, and file access.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Segoe UI, Arial, sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .label { font-size: 20px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; fill: #475569; }
+      .box { fill: #f8fafc; stroke: #334155; stroke-width: 2; rx: 14; }
+      .sandbox { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; rx: 14; }
+      .wire { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .door { fill: #ffffff; stroke: #c2410c; stroke-width: 1.5; rx: 8; }
+    </style>
+  </defs>
+  <rect width="1120" height="700" fill="#f1f5f9"/>
+  <text x="48" y="58" class="title">FRIDAY in a box</text>
+  <text x="48" y="88" class="small">Docker Compose owns the app and data. Untrusted generated code runs in a separate, disposable container.</text>
+
+  <rect x="44" y="125" width="1032" height="510" class="box"/>
+  <text x="70" y="160" class="label">Docker Compose</text>
+
+  <rect x="78" y="195" width="380" height="180" class="box"/>
+  <text x="104" y="232" class="label">FRIDAY app</text>
+  <text x="104" y="264" class="body">Python 3.12 · runtime settings</text>
+  <text x="104" y="292" class="body">FRIDAY_API_KEY injected at runtime</text>
+  <text x="104" y="320" class="small">No key in image · no host .env copied</text>
+  <text x="104" y="348" class="small">SQLite path: /data/friday.db</text>
+
+  <rect x="670" y="195" width="350" height="180" class="box"/>
+  <text x="696" y="232" class="label">Named data volume</text>
+  <text x="696" y="266" class="body">friday-data → /data</text>
+  <text x="696" y="296" class="body">SQLite memory persists</text>
+  <text x="696" y="326" class="small">No published database port</text>
+
+  <path d="M458 280 L670 280" class="wire"/>
+  <text x="496" y="260" class="small">SQLite</text>
+
+  <rect x="78" y="430" width="942" height="170" class="sandbox"/>
+  <text x="104" y="466" class="label">Fresh generated-code sandbox</text>
+  <text x="104" y="493" class="small">stdin: Python program</text>
+  <text x="104" y="520" class="small">stdout / stderr: captured result</text>
+  <text x="104" y="554" class="small">No network · empty of FRIDAY settings · non-root · read-only root · temporary /tmp</text>
+  <text x="104" y="578" class="small">256 MiB RAM · 1 CPU · 64-process cap · 10-second maximum · removed on exit</text>
+  <path d="M268 375 L268 430" class="wire"/>
+  <text x="286" y="410" class="small">code tool</text>
+
+  <rect x="660" y="448" width="102" height="34" class="door"/>
+  <text x="674" y="471" class="small">1 Network</text>
+  <rect x="776" y="448" width="102" height="34" class="door"/>
+  <text x="789" y="471" class="small">2 Secrets</text>
+  <rect x="892" y="448" width="102" height="34" class="door"/>
+  <text x="910" y="471" class="small">3 Time</text>
+  <rect x="660" y="493" width="102" height="34" class="door"/>
+  <text x="675" y="516" class="small">4 Memory</text>
+  <rect x="776" y="493" width="218" height="34" class="door"/>
+  <text x="836" y="516" class="small">5 Files</text>
+  <text x="48" y="674" class="small">Proof: tests/test_escape.py exercises the container boundaries; GitHub Actions runs checks on pushes and pull requests.</text>
+</svg>

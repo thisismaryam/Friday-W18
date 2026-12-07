@@ -1,9 +1,20 @@
 import os
+import sqlite3
 import time
+
+
+def initialize_database(db_path):
+    with sqlite3.connect(db_path) as database:
+        database.execute(
+            "CREATE TABLE IF NOT EXISTS memories "
+            "(id INTEGER PRIMARY KEY, content TEXT NOT NULL, "
+            "created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+        )
 
 
 def main():
     db_path = os.environ.get("FRIDAY_DB", "friday.db")
+    initialize_database(db_path)
     print(f"FRIDAY is starting in her box.")
     print(f"Database location: {db_path}")
     print(

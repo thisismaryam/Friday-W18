@@ -4,11 +4,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# TODO 1: package list first, then install — so everyday code edits don't reinstall packages
+# Install dependencies before copying application code so source edits reuse this layer.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# TODO 2: the rest of the code last
+# Copy application code after dependencies.
 COPY . .
 
 # No ENV with a key/secret/token anywhere: it would be baked into the image.
