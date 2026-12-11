@@ -18,7 +18,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install "pytest>=8,<10"
-      - name: Scan reachable commit history for credentials
+      - name: No API keys anywhere in the history
         run: python scripts/check_history.py
       - name: Run unit and file checks
         run: python -m pytest -q
