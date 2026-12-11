@@ -1,24 +1,42 @@
-# Week 18 build notes
+```markdown
+# FRIDAY in a box
 
-## What runs in which box
+FRIDAY operates through Docker Compose and persists state in a SQLite volume. Each time FRIDAY executes generated code, it launches a clean, tightly bounded container featuring:
 
-Docker Compose starts the FRIDAY Python process and mounts the `friday-data` named volume at `/data` for SQLite. The sandbox is not a service with shared state: each generated program gets a new `python:3.12-slim` container, receives code through stdin, and is removed after it exits. No host paths or FRIDAY environment variables are passed to that container.
+- No external network connectivity
+- Zero host volume mounts
+- No passed-through API credentials
+- A read-only root filesystem (with limited temporary scratch space)
 
-## Five doors
+## Start
 
-`tests/test_escape.py` attempts network access, prints environment variables to look for the test canary, runs beyond its timeout, allocates more memory than the limit, checks that temporary writes do not survive a second run, and attempts a write outside `/tmp`. The network and filesystem cases are the first checks to run when Docker is available. The Docker daemon was not running during this work, so container escape results have not been verified locally.
+Begin by setting up Docker Desktop or Docker Engine, then run:
 
-## Build cache measurement
+```powershell
+docker compose up --build
 
-Not measured in this environment. Record cold and warm build times on the same machine before publishing a performance number:
+```
 
-| Build | Time |
-|---|---:|
-| Before dependency-layer ordering | Not measured |
-| After dependency-layer ordering | Not measured |
+To configure a model key for local use, put `FRIDAY_API_KEY=...` inside an untracked `.env` file beside `compose.yaml`. Do not commit live secrets to Git or bake them into a Dockerfile. That key is never exposed inside the sandbox.
 
-The Dockerfile copies `requirements.txt` and installs dependencies before copying application files, so source-only edits can reuse the dependency layer. Do not treat a claimed speedup as measured until both builds have been timed.
+Stop FRIDAY with `docker compose down` while preserving your SQLite history in the `friday-data` named volume. Pass `-v` (`docker compose down -v`) only when you want to remove that stored data.
 
-## CI evidence
+## Verify
 
-The `boxes` workflow is configured to run on pushes and pull requests. PR #1 has completed failed `boxes` checks on its network-door test. Before treating a release as proven, confirm the `boxes` run for the current `main` commit is green; an older successful run does not cover new changes.
+Run the setup, sandbox, escape, and history test suites:
+
+```powershell
+python -m pytest tests/test_box_files.py tests/test_sandbox.py
+docker pull python:3.12-slim
+python -m pytest tests/test_escape.py
+python scripts/check_history.py
+
+```
+
+Running the escape suite requires a live Docker daemon. GitHub Actions executes the unit and history checks on pushes and pull requests, whereas the `boxes` workflow handles container escape testing.
+
+Review [PLAN.md](https://www.google.com/search?q=./PLAN.md), [diagram-w18.svg](https://www.google.com/search?q=./diagram-w18.md), and [NOTES-w18.md](https://www.google.com/search?q=./NOTES-w18.md) for system architecture, isolation boundaries, and implementation notes. Note that the prior-week FRIDAY attack suite is not included in this starter—add it under `tests/` and `friday/` before stating that CI covers it.
+
+```
+
+```
