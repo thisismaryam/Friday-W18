@@ -1,9 +1,13 @@
 import os
 import sqlite3
 import time
+from pathlib import Path
 
 
 def initialize_database(db_path):
+    parent = Path(db_path).parent
+    if str(parent) != ".":
+        parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(db_path) as database:
         database.execute(
             "CREATE TABLE IF NOT EXISTS memories "
