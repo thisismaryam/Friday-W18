@@ -1,28 +1,27 @@
 # FRIDAY in a box
 
-FRIDAY runs via Docker Compose using a persistent SQLite volume. When FRIDAY's generated-code tool runs a program, it uses a fresh, resource-limited container with:
+FRIDAY runs with Docker Compose and stores data in a persistent SQLite volume. Whenever FRIDAY's code-execution tool runs a script, it spins up a new, resource-constrained container with:
 
-* No network access
-* No host mounts
-* No inherited API settings
-* A read-only filesystem (except for temporary scratch space)
+- Zero network access
+- No mounted host directories
+- No inherited API configuration
+- A read-only filesystem (aside from a temporary scratch area)
 
 ## Start
 
-First, install Docker Desktop or Docker Engine, and run:
+Start by installing Docker Desktop or Docker Engine, then run:
 
 ```powershell
 docker compose up --build
 
-```
 
-To use a real model key locally, add `FRIDAY_API_KEY=...` to an untracked `.env` file next to `compose.yaml`. Never commit a real key to Git or put it in a Dockerfile. This setting is never passed to the sandbox.
+For a local model key, set `FRIDAY_API_KEY=...` in an untracked `.env` file placed alongside `compose.yaml`. Keep real keys out of Git and Dockerfiles. This variable is never forwarded into the sandbox.
 
-To stop FRIDAY, run `docker compose down`. Your SQLite memory stays saved in the `friday-data` named volume. Only run `docker compose down -v` if you want to delete that data.
+Run `docker compose down` to stop FRIDAY while keeping your SQLite memory intact in the `friday-data` named volume. Use `docker compose down -v` only if you want to wipe that volume.
 
 ## Verify
 
-Run the setup, sandbox, escape, and history checks:
+Execute the setup, sandbox, escape, and history checks:
 
 ```powershell
 python -m pytest tests/test_box_files.py tests/test_sandbox.py
@@ -32,6 +31,10 @@ python scripts/check_history.py
 
 ```
 
-The escape tests need a running Docker daemon. On pushes and pull requests, GitHub Actions runs the unit and history checks, while the `boxes` workflow runs the container escape tests.
+The escape tests require an active Docker daemon. On pushes and pull requests, GitHub Actions runs the unit and history checks, while the `boxes` workflow runs the container escape tests.
 
-For architecture details, boundaries, and build notes, check [PLAN.md](https://www.google.com/search?q=./PLAN.md), [diagram-w18.svg](https://www.google.com/search?q=./diagram-w18.svg), and [NOTES-w18.md](https://www.google.com/search?q=./NOTES-w18.md). Note that this starter does not include the prior-week FRIDAY attack suite—copy it into `tests/` and `friday/` before saying it is covered by CI.
+See [PLAN.md](https://www.google.com/search?q=./PLAN.md), [diagram-w18.svg](https://www.google.com/search?q=./diagram-w18.svg), and [NOTES-w18.md](https://www.google.com/search?q=./NOTES-w18.md) for architecture details, boundaries, and build notes. Keep in mind that this starter omits the prior-week FRIDAY attack suite—copy it into `tests/` and `friday/` before claiming CI coverage.
+
+```
+
+```
